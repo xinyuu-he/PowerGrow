@@ -21,7 +21,6 @@ def main(cfg: DictConfig):
     dataset = datamodule.inner
     loader = DataLoader(dataset, batch_size=1)
     model = LSTM_AE(hidden=256, dim=32).to(device)
-    model.load_state_dict(torch.load('./data/grids/lstmAE_Grid.pt'))
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.00002)
     criterion = torch.nn.MSELoss(reduction="sum")
     best_loss = float("inf")
@@ -40,7 +39,7 @@ def main(cfg: DictConfig):
             print(f'Epoch {epoch+1} Batch {i} loss {loss.detach().cpu()}')
             if epoch > 100 and loss.item() < best_loss:
                 best_loss = loss.item()
-                torch.save(model.state_dict(), '/home/xhe34/GridSyn/data/grids14/lstmAE_Grid.pt')
+                torch.save(model.state_dict(), './data/grids/lstmAE_Grid.pt')
                 print("Model Saved!")
     
 
