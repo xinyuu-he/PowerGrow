@@ -1,0 +1,83 @@
+# @package _global_
+dataset:
+    name: 'grids'
+    remove_h: null
+    datadir: 'data/grids/'
+    rand_perm: False
+
+general:
+    # General settings
+    name: 'graph-tf-model'      # Warning: 'debug' and 'test' are reserved name that have a special behavior
+
+    wandb: 'disabled'             # online | offline | disabled
+    gpus: [0, ]                     # Multi-gpu is not implemented on this branch
+
+    resume: # If resume, path to ckpt file from outputs directory in main directory
+    test_only:  # Use absolute path
+
+    check_val_every_n_epochs: 1200
+    sample_every_val: 1
+    val_check_interval: null
+    samples_to_generate: 20       # We advise to set it to 2 x batch_size maximum
+    samples_to_save: 20
+    log_every_steps: 50
+
+    final_model_samples_to_generate: 200
+    final_model_samples_to_save: 200
+    evaluate_all_checkpoints: False
+
+train:
+    # Training settings
+    n_epochs: 24000 #150000
+    batch_size: 8 #128/8/16
+    lr: 0.0002
+    save_model: True
+    num_workers: 0
+    ema_decay: 0.999           # 'Amount of EMA decay, 0 means off. A reasonable value  is 0.999.'
+    weight_decay: 1e-12
+    optimizer: adamw # adamw,nadamw,nadam => nadamw for large batches, see http://arxiv.org/abs/2102.06356 for the use of nesterov momentum with large batches
+    seed: 0
+
+model:
+    # Model settings
+    type: 'discrete'
+    transition: 'marginal'                          # uniform or marginal
+    model: 'graph_tf'
+    diffusion_steps: 1000
+    #diffusion_noise_schedule: 'cosine'              # 'cosine', 'polynomial_2'
+    n_layers: 6
+
+    # Do not set hidden_mlp_E, dim_ffE too high, computing large tensors on the edges is costly
+
+    hidden_mlp_dims: {'X': 256, 'E': 256, 'y': 128}
+    # The dimensions should satisfy dx % n_head == 0
+    hidden_dims : {'dx': 256, 'de': 256, 'dy': 64, 'n_head': 16, 'dim_ffX': 256, 'dim_ffE': 256, 'dim_ffy': 128}
+
+    lambda_train: [5, 0]
+
+    sigmoid_start: 10
+    sigmoid_end: -13
+    sigmoid_power: 1.
+
+    scale_shift:
+        node: [0.9, 0.09]
+        edge: [0.9, 0.09]
+    eta:
+        node: [100, 30, 10]
+        edge: [100, 30, 10]
+    eta_from: 'train'
+
+    input_space: 'logit' # 'logit' or 'original'
+
+    default_min_max: # 'deg'
+    max_feat_num: 33 #33/289
+
+    cibcentration_m: False
+    concentration_strategy: 'deg' # 'deg', 'central', 'betweenness'
+
+
+hydra:
+  job:
+    chdir: True
+  run:
+    dir: ./outputs/${dataset.name}/${now:%Y-%m-%d}/${now:%H-%M-%S}-${general.name}
